@@ -19,6 +19,11 @@ export const EVENTS = {
   SESSION_TERMINATED: "session_terminated",
   TOKEN_REUSE_DETECTED: "token_reuse_detected",
   ACCOUNT_DELETED: "account_deleted",
+  PRIVACY_UPDATE: "privacy_update",
+  LOCATION_CONSENT_GRANTED: "location_consent_granted",
+  LOCATION_CONSENT_REVOKED: "location_consent_revoked",
+  LOCATION_HISTORY_DELETED: "location_history_deleted",
+    SUSPICIOUS_LOGIN_REPORTED: "suspicious_login_reported",
 };
 
 export const NOTIFICATION_TYPES = {

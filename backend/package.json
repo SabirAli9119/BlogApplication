@@ -20,7 +20,9 @@
     "check:dashboard": "node src/scripts/dashboardCheck.js",
     "check:admin": "node src/scripts/adminCheck.js",
     "check:content": "node src/scripts/contentCheck.js",
-    "check:reports": "node src/scripts/reportsCheck.js"
+    "check:reports": "node src/scripts/reportsCheck.js",
+    "check:privacy": "node src/scripts/privacyCheck.js",
+    "check:security": "node src/scripts/securityCheck.js"
   },
   "keywords": [],
   "author": "",

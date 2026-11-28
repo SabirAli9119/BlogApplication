@@ -14,7 +14,8 @@ const locationSchema = new Schema(
     // coordinates are rounded to ~1 km in the service before saving (approximate only)
     location: {
       type: { type: String, enum: ["Point"] },
-      coordinates: { type: [Number] }, // [lng, lat]
+      // coordinates: { type: [Number] }, // [lng, lat]
+      coordinates: { type: [Number], default: undefined }, // [lng, lat]; no default, so manual places carry no geo data at all
     },
     expiresAt: { type: Date, default: retentionDate },
   },

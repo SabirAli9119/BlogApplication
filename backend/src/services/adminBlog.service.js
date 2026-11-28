@@ -293,10 +293,12 @@ export const restoreDeleted = async ({ admin, req, id, reason }) => {
   if (blog.status === BLOG_STATUS.DRAFT) await assertCan(admin, PERMISSIONS.BLOGS_VIEW_DRAFTS);
 
   if (!blog.moderation?.by) {
-    throw ApiError.badRequest("This post was deleted by its author, so admins can't restore it", "DELETED_BY_AUTHOR");
+    // throw ApiError.badRequest("This post was deleted by its author, so admins can't restore it", "DELETED_BY_AUTHOR");
+        throw new ApiError(400, "This post was deleted by its author, so admins can't restore it", null, "DELETED_BY_AUTHOR");
   }
   if (Date.now() - blog.deletedAt.getTime() > RESTORE_WINDOW_MS) {
-    throw ApiError.badRequest("The 30-day restore window has passed", "RESTORE_WINDOW_PASSED");
+    // throw ApiError.badRequest("The 30-day restore window has passed", "RESTORE_WINDOW_PASSED");
+        throw new ApiError(400, "The 30-day restore window has passed", null, "RESTORE_WINDOW_PASSED");
   }
 
   const update =

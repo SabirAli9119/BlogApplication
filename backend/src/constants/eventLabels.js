@@ -1,0 +1,28 @@
+export const EVENT_LABELS = {
+  register: "Account created",
+  email_verified: "Email verified",
+  login_success: "Signed in",
+  login_failed: "Failed sign-in attempt",
+  logout: "Signed out",
+  logout_all: "Signed out of all devices",
+  password_change: "Password changed",
+  password_reset_request: "Password reset requested",
+  email_change: "Email changed",
+  profile_update: "Profile updated",
+  blog_create: "Post created",
+  blog_edit: "Post edited",
+  blog_delete: "Post deleted",
+  comment_create: "Comment posted",
+  account_suspended: "Account suspended or banned",
+  account_recovery: "Account reactivated or restored",
+  session_terminated: "Session ended",
+  token_reuse_detected: "Session closed (login token reused)",
+  account_deleted: "Account deleted",
+  privacy_update: "Privacy settings changed",
+  location_consent_granted: "Location features allowed",
+  location_consent_revoked: "Location features turned off",
+  location_history_deleted: "Location history deleted",
+  suspicious_login_reported: "Sign-in reported as not you",
+};
+
+export const labelOf = (event) => EVENT_LABELS[event] || event;
