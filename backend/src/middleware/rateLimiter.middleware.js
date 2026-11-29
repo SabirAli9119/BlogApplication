@@ -20,3 +20,4 @@ export const commentLimiter = make(60 * 60 * 1000, 60, "You're commenting too qu
 export const followLimiter = make(60 * 60 * 1000, 60, "You're following people too quickly, please try again later");
 export const reportLimiter = make(60 * 60 * 1000, 20, "You're sending reports too quickly, please try again later");
 export const locationLimiter = make(60 * 60 * 1000, 30, "Too many location updates, please try again later");
+export const announcementLimiter = make(60 * 60 * 1000, 10, "Too many announcements, please try again later");

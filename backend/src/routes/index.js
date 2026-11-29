@@ -3,10 +3,12 @@ import mongoose from "mongoose";
 import authRoutes from "./auth.routes.js";
 import userRoutes from "./user.routes.js";
 import securityRoutes from "./security.routes.js";
+import notificationRoutes from "./notification.routes.js";
 import privacyRoutes from "./privacy.routes.js";
 import locationRoutes from "./location.routes.js";
 import adminLocationRoutes from "./adminLocation.routes.js";
 import adminLogsRoutes from "./adminLogs.routes.js";
+import adminAnnouncementRoutes from "./adminAnnouncement.routes.js";
 import adminRoutes from "./admin.routes.js";
 import reportRoutes from "./report.routes.js";
 import dashboardRoutes from "./dashboard.routes.js";
@@ -33,10 +35,12 @@ router.get("/health", (req, res) => {
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 router.use("/security", securityRoutes);
+router.use("/notifications", notificationRoutes);
 router.use("/privacy", privacyRoutes);
 router.use("/location", locationRoutes);
-router.use("/admin/locations", adminLocationRoutes); // these three come before the general admin router
+router.use("/admin/locations", adminLocationRoutes); // these four come before the general admin router
 router.use("/admin", adminLogsRoutes);
+router.use("/admin", adminAnnouncementRoutes);
 router.use("/admin", adminRoutes);
 router.use("/reports", reportRoutes);
 router.use("/dashboard", dashboardRoutes);

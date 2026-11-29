@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { Session } from "../models/index.js";
 import { env } from "../config/env.js";
+import { disconnectSession, disconnectUserExcept } from "../config/socket.js";
 import { generateOpaqueToken, durationToMs, hashToken } from "./token.service.js";
 
 const newExpiry = () => new Date(Date.now() + durationToMs(env.jwt.refreshExpires));
@@ -53,11 +54,17 @@ export const rotateSession = async (rawToken) => {
   return { status: "invalid" };
 };
 
-export const revokeSession = (sessionId, reason) =>
-  Session.updateOne({ _id: sessionId, revokedAt: null }, { revokedAt: new Date(), revokedReason: reason });
+export const revokeSession = async (sessionId, reason) => {
+  const result = await Session.updateOne({ _id: sessionId, revokedAt: null }, { revokedAt: new Date(), revokedReason: reason });
+  await disconnectSession(sessionId); // close the live connection of this session
+  return result;
+};
 
-export const revokeAllSessions = (userId, reason, exceptSessionId) =>
-  Session.updateMany(
+export const revokeAllSessions = async (userId, reason, exceptSessionId) => {
+  const result = await Session.updateMany(
     { user: userId, revokedAt: null, ...(exceptSessionId && { _id: { $ne: exceptSessionId } }) },
     { revokedAt: new Date(), revokedReason: reason }
   );
+  await disconnectUserExcept(userId, exceptSessionId);
+  return result;
+};
