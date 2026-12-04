@@ -1,3 +1,4 @@
+import net from "net";
 import { UAParser } from "ua-parser-js";
 import geoip from "geoip-lite";
 
@@ -6,7 +7,8 @@ export const getClientIp = (req) => req.ip || req.socket?.remoteAddress || "unkn
 export const getDeviceInfo = (req) => {
   const ua = new UAParser(req.headers["user-agent"] || "").getResult();
   const ip = getClientIp(req);
-  const geo = geoip.lookup(ip); // approximate, derived from IP only
+  // approximate location, derived from the IP only, and only for a well-formed address
+  const geo = net.isIP(ip) ? geoip.lookup(ip) : null;
 
   return {
     browser: ua.browser.name || "Unknown",

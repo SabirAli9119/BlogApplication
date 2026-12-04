@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
-dotenv.config();
+// dotenv.config();
+dotenv.config({ quiet: true });
 
 const required = ["MONGO_URI", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
 for (const key of required) {
@@ -28,6 +29,7 @@ export const env = {
   requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION
     ? process.env.REQUIRE_EMAIL_VERIFICATION === "true"
     : isProd,
+    orphanSweepDelete: process.env.ORPHAN_SWEEP_DELETE === "true",
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET,
     refreshSecret: process.env.JWT_REFRESH_SECRET,
@@ -51,5 +53,7 @@ export const env = {
     loginHistoryDays: Number(process.env.LOGIN_HISTORY_RETENTION_DAYS) || 365,
     locationDays: Number(process.env.LOCATION_RETENTION_DAYS) || 90,
     notificationDays: Number(process.env.NOTIFICATION_RETENTION_DAYS) || 90,
+    purgeAfterDays: Number(process.env.PURGE_AFTER_DAYS) || 30,
+    purgeAfterDays: Number(process.env.PURGE_AFTER_DAYS) || 30,
   },
 };

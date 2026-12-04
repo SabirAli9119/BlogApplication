@@ -1,7 +1,10 @@
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+// Removes MongoDB operators ($gt, a.b) and prototype-pollution keys from everything a client sends.
 const clean = (obj) => {
   if (!obj || typeof obj !== "object") return;
   for (const key of Object.keys(obj)) {
-    if (key.startsWith("$") || key.includes(".")) {
+    if (key.startsWith("$") || key.includes(".") || FORBIDDEN_KEYS.has(key)) {
       delete obj[key];
     } else {
       clean(obj[key]);
