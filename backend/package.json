@@ -1,7 +1,10 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "Blogify: a Medium-style blogging platform API (Node.js, Express, MongoDB)",
+  "engines": {
+    "node": ">=22"
+  },
   "main": "src/server.js",
   "type": "module",
   "scripts": {
@@ -27,7 +30,9 @@
     "db:indexes": "node src/scripts/ensureIndexes.js",
     "check:perf": "node src/scripts/perfCheck.js",
     "audit:prod": "npm audit --omit=dev",
-    "check:all": "npm run check:models && npm run check:auth && npm run check:blogs && npm run check:crud && npm run check:social && npm run check:users && npm run check:dashboard && npm run check:admin && npm run check:content && npm run check:reports && npm run check:privacy && npm run check:security && npm run check:realtime"
+    "check:all": "npm run check:models && npm run check:auth && npm run check:blogs && npm run check:crud && npm run check:social && npm run check:users && npm run check:dashboard && npm run check:admin && npm run check:content && npm run check:reports && npm run check:privacy && npm run check:security && npm run check:realtime",
+    "smoke": "node src/scripts/smokeCheck.js",
+    "docs:export": "node src/scripts/exportOpenApi.js"
   },
   "jest": {
     "testEnvironment": "node",
@@ -62,6 +67,7 @@
     "sanitize-html": "^2.18.2",
     "slugify": "^1.6.9",
     "socket.io": "^4.8.4",
+    "swagger-ui-express": "^5.0.1",
     "ua-parser-js": "^2.0.10",
     "zod": "^4.6.7"
   },

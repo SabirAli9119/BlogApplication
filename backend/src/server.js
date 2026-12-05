@@ -15,7 +15,8 @@ const start = async () => {
   initSocket(server); // live notifications share the same port
   server.listen(env.port, () => {
     console.log(`Server running on http://localhost:${env.port} [${env.nodeEnv}]`);
-    startJobs();
+    // startJobs();
+        if (env.runJobs) startJobs();
   });
 };
 

@@ -1,4 +1,20 @@
-node_modules
+# dependencies
+node_modules/
+
+# secrets: never commit these (the .example file is fine)
 .env
-logs
-coverageuploads
+.env.*
+!.env.example
+
+# build output and test output
+dist/
+build/
+coverage/
+
+# logs and local files
+*.log
+backend/uploads/
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

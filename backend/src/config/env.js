@@ -29,7 +29,13 @@ export const env = {
   requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION
     ? process.env.REQUIRE_EMAIL_VERIFICATION === "true"
     : isProd,
-    orphanSweepDelete: process.env.ORPHAN_SWEEP_DELETE === "true",
+  orphanSweepDelete: process.env.ORPHAN_SWEEP_DELETE === "true",
+  // interactive docs at /api/docs: on by default only in development
+  enableApiDocs: process.env.ENABLE_API_DOCS
+    ? process.env.ENABLE_API_DOCS === "true"
+    : (process.env.NODE_ENV || "development") === "development",
+  // set RUN_JOBS=false on extra servers so only one runs the housekeeping jobs
+  runJobs: process.env.RUN_JOBS !== "false",
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET,
     refreshSecret: process.env.JWT_REFRESH_SECRET,

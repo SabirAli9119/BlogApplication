@@ -124,7 +124,7 @@ const run = async () => {
       ["Category page", () => Blog.find({ ...live, categories: category }).sort({ publishedAt: -1 }).limit(10)],
       ["Tag page", () => Blog.find({ ...live, tags: "tag7" }).sort({ publishedAt: -1 }).limit(10)],
       ["Author page", () => Blog.find({ ...live, author }).sort({ publishedAt: -1 }).limit(10)],
-
+      
       // ["Search", () => Blog.find({ ...live, $text: { $search: "keyword7" } }, { score: { $meta: "textScore" } }).sort({ score: { $meta: "textScore" } }).limit(10)],
       ["Search", () => Blog.find({ ...live, $text: { $search: "keyword7" } }, { score: { $meta: "textScore" } }).sort({ score: { $meta: "textScore" } }).limit(10), 2000],
       

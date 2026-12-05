@@ -24,11 +24,12 @@ const router = Router();
 
 router.get("/health", (req, res) => {
   const states = ["disconnected", "connected", "connecting", "disconnecting"];
-  res.json({
-    success: true,
-    message: "Blogify API is running",
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    success: connected,
+    message: connected ? "Blogify API is running" : "Database is not connected",
     uptime: Math.round(process.uptime()),
-    database: states[mongoose.connection.readyState],
+    database: states[mongoose.connection.readyState] || "unknown",
   });
 });
 

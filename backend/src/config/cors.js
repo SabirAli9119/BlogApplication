@@ -1,9 +1,12 @@
 import { env } from "./env.js";
 
+// The frontend, plus the API's own address (the /api/docs page calls the API from there).
+export const allowedOrigins = () => new Set([env.clientUrl, env.serverUrl]);
+
 export const corsOptions = {
   origin: (origin, callback) => {
-    // allow tools like curl/Postman (no origin) and our frontend
-    if (!origin || origin === env.clientUrl) return callback(null, true);
+    // no origin = curl / Postman / server-to-server
+    if (!origin || allowedOrigins().has(origin)) return callback(null, true);
     callback(new Error("Not allowed by CORS"));
   },
   credentials: true, // needed for HTTP-only cookies

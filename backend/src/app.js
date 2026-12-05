@@ -45,6 +45,11 @@ if (env.nodeEnv !== "test") {
 app.use("/uploads", express.static(path.resolve(env.uploadDir), { maxAge: "7d" }));
 
 app.use("/api", apiLimiter);
+// interactive API documentation (development by default, see ENABLE_API_DOCS)
+if (env.enableApiDocs) {
+  const { default: docsRoutes } = await import("./routes/docs.routes.js");
+  app.use("/api/docs", docsRoutes);
+}
 app.use("/api", routes);
 
 app.use(notFound);
