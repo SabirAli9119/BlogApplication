@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
-
 import PublicLayout from "@/layouts/PublicLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
@@ -8,7 +7,6 @@ import RequireAuth from "@/components/routing/RequireAuth";
 import RequireAdmin from "@/components/routing/RequireAdmin";
 import GuestOnly from "@/components/routing/GuestOnly";
 import PageLoader from "@/components/feedback/PageLoader";
-
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import ForgotPassword from "@/pages/ForgotPassword";
@@ -18,6 +16,10 @@ import Register from "@/pages/Register";
 import Appeal from "@/pages/Appeal";
 import NotFound from "@/pages/NotFound";
 import Placeholder from "@/pages/Placeholder";
+import Search from "@/pages/Search";
+import BlogDetail from "@/pages/BlogDetail";
+import Profile from "@/pages/Profile";
+import FollowList from "@/pages/FollowList";
 
 // Admin code is downloaded only when an admin opens the admin area
 const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
@@ -51,9 +53,11 @@ export default function AppRoutes() {
       {/* Public site (with a few pages that need a login) */}
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
-        <Route path="/search" element={<Placeholder title="Explore stories" phase="Phase F3" />} />
-        <Route path="/blog/:slug" element={<Placeholder title="Article" phase="Phase F3" />} />
-        <Route path="/u/:username" element={<Placeholder title="Profile" phase="Phase F3" />} />
+        <Route path="/search" element={<Search />} />
+        <Route path="/blog/:slug" element={<BlogDetail />} />
+        <Route path="/u/:username" element={<Profile />} />
+        <Route path="/u/:username/followers" element={<FollowList kind="followers" />} />
+        <Route path="/u/:username/following" element={<FollowList kind="following" />} />
         <Route path="/terms" element={<Placeholder title="Terms of Service" phase="Phase F8" />} />
         <Route path="/privacy-policy" element={<Placeholder title="Privacy Policy" phase="Phase F8" />} />
 

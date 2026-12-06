@@ -143,6 +143,8 @@ Run from the `backend` folder.
 | `npm run audit:prod` | Scan production dependencies for known vulnerabilities |
 | `npm run smoke -- <url>` | Check a running or deployed server (`--docs` also checks the docs page) |
 | `npm run docs:export` | Write `docs/openapi.json` |
+| `npm run seed:demo` | Create demo authors, posts, comments and follows through the API (development only) and print a compatibility report |
+
 
 The `check:*` scripts talk to a **running** server and create temporary users. Run them against your local server only, never against production.
 
