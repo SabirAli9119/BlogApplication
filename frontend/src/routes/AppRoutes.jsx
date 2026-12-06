@@ -11,6 +11,11 @@ import PageLoader from "@/components/feedback/PageLoader";
 
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
+import VerifyEmail from "@/pages/VerifyEmail";
+import Register from "@/pages/Register";
+import Appeal from "@/pages/Appeal";
 import NotFound from "@/pages/NotFound";
 import Placeholder from "@/pages/Placeholder";
 
@@ -31,16 +36,16 @@ export default function AppRoutes() {
       <Route element={<GuestOnly />}>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Placeholder title="Create your account" phase="Phase F2" />} />
-          <Route path="/forgot-password" element={<Placeholder title="Forgot your password?" phase="Phase F2" />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
       </Route>
 
       {/* Links from emails work whether or not you are logged in */}
       <Route element={<AuthLayout />}>
-        <Route path="/reset-password" element={<Placeholder title="Choose a new password" phase="Phase F2" />} />
-        <Route path="/verify-email" element={<Placeholder title="Verify your email" phase="Phase F2" />} />
-        <Route path="/appeal" element={<Placeholder title="Appeal a decision" phase="Phase F2" />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/appeal" element={<Appeal />} />
       </Route>
 
       {/* Public site (with a few pages that need a login) */}
@@ -49,6 +54,8 @@ export default function AppRoutes() {
         <Route path="/search" element={<Placeholder title="Explore stories" phase="Phase F3" />} />
         <Route path="/blog/:slug" element={<Placeholder title="Article" phase="Phase F3" />} />
         <Route path="/u/:username" element={<Placeholder title="Profile" phase="Phase F3" />} />
+        <Route path="/terms" element={<Placeholder title="Terms of Service" phase="Phase F8" />} />
+        <Route path="/privacy-policy" element={<Placeholder title="Privacy Policy" phase="Phase F8" />} />
 
         <Route element={<RequireAuth />}>
           <Route path="/write" element={<Placeholder title="Write a story" phase="Phase F4" />} />
