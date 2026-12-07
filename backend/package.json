@@ -33,7 +33,8 @@
     "check:all": "npm run check:models && npm run check:auth && npm run check:blogs && npm run check:crud && npm run check:social && npm run check:users && npm run check:dashboard && npm run check:admin && npm run check:content && npm run check:reports && npm run check:privacy && npm run check:security && npm run check:realtime",
     "smoke": "node src/scripts/smokeCheck.js",
     "docs:export": "node src/scripts/exportOpenApi.js",
-    "seed:demo": "node src/scripts/seedDemo.js"
+    "seed:demo": "node src/scripts/seedDemo.js",
+    "check:editor": "node src/scripts/editorCheck.js"
   },
   "jest": {
     "testEnvironment": "node",

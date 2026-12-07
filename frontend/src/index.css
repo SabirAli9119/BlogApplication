@@ -38,3 +38,15 @@
     scroll-behavior: smooth;
   }
 }
+/* The story editor: placeholder text and selected images */
+.story-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-zinc-400);
+}
+
+.story-editor img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-brand-600);
+}
