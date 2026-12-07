@@ -3,7 +3,17 @@ import { X } from "lucide-react";
 
 const MAX_TAGS = 10;
 
-const cleanTag = (value) => value.trim().replace(/^#+/, "").toLowerCase().slice(0, 30);
+// lowercase words, spaces become hyphens, anything but letters, numbers and hyphens is dropped
+const cleanTag = (value) =>
+  value
+    .trim()
+    .replace(/^#+/, "")
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^\p{L}\p{N}-]/gu, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 30);
 
 export default function TagInput({ tags, onChange }) {
   const [draft, setDraft] = useState("");

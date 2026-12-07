@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { definedOnly, metaOf, toFields, toPayload } from "@/lib/draft";
 import { createStory, fetchStory, updateStory } from "@/queries/writing";
+import { definedOnly, describeError, metaOf, toFields, toPayload } from "@/lib/draft";
 
 const AUTOSAVE_DELAY = 2000;
 
@@ -72,7 +73,7 @@ export function useStoryDraft(initial) {
               changeState("conflict");
             } else {
               changeState("error");
-              setSaveError(error.message);
+              setSaveError(describeError(error));
             }
             throw error;
           }
@@ -122,7 +123,9 @@ export function useStoryDraft(initial) {
   const refreshMeta = useCallback(async () => {
     const id = metaRef.current.id;
     if (!id) return;
-    applyMeta(metaOf(await fetchStory(id)));
+     const story = await fetchStory(id);
+    // this answer is the full story: no cover field means no cover
+    applyMeta({ ...metaOf(story), coverUrl: story.coverUrl ?? null });
   }, [applyMeta]);
 
   // Conflict, option 1: throw away my edits and load what the server has
@@ -130,7 +133,7 @@ export function useStoryDraft(initial) {
     const story = await fetchStory(metaRef.current.id);
     fieldsRef.current = toFields(story);
     setFields(fieldsRef.current);
-    applyMeta(metaOf(story));
+    applyMeta({ ...metaOf(story), coverUrl: story.coverUrl ?? null });
     dirtyRef.current = false;
     changeState("saved");
     setRevision((number) => number + 1);

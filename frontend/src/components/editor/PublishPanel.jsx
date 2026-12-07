@@ -27,7 +27,9 @@ export default function PublishPanel({ meta, fields, saveState, actions }) {
   const [whenError, setWhenError] = useState(null);
 
   const status = meta.status || "draft";
-  const problems = publishProblems(fields);
+  const localProblems = publishProblems(fields);
+  const serverProblems = actions.serverProblems.filter((message) => !localProblems.includes(message));
+  const problems = [...localProblems, ...serverProblems];
   const removed = status === "removed";
   const isLive = status === "published";
   const isScheduled = status === "scheduled";
@@ -118,7 +120,7 @@ export default function PublishPanel({ meta, fields, saveState, actions }) {
 
           <Button
             className="mt-2 w-full"
-            disabled={problems.length > 0 || Boolean(busy)}
+            disabled={localProblems.length > 0 || Boolean(busy)}
             loading={busy === "publish" || busy === "schedule"}
             onClick={mode === "now" ? actions.publish : submitSchedule}
           >

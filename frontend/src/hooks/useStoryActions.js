@@ -3,22 +3,25 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
+import { mapFieldErrors } from "@/lib/forms";
 import { changeStatus, deleteStory, removeCover, uploadCover, uploadInlineImage } from "@/queries/writing";
 
 export function useStoryActions(draft) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(null); // which action is running, for spinners
+  const [serverProblems, setServerProblems] = useState([]); // reasons the server gave for refusing
 
-  const run = useCallback(async (name, work) => {
+  const run = useCallback(async (name, work, onProblems) => {
     setBusy(name);
     try {
       return await work();
     } catch (error) {
       // an edit conflict already shows its own banner
-      if (!(error instanceof ApiError && error.status === 409)) {
-        toast.error(error.message || "Something went wrong.");
-      }
+      if (error instanceof ApiError && error.status === 409) return null;
+      const reasons = Object.values(mapFieldErrors(error.details));
+      onProblems?.(reasons.length > 0 ? reasons : [error.message]);
+      toast.error(error.message || "Something went wrong.", reasons.length > 0 ? { description: reasons.join(" · ") } : undefined);
       return null;
     } finally {
       setBusy(null);
@@ -26,16 +29,22 @@ export function useStoryActions(draft) {
   }, []);
 
   // save the latest text first, then change the status, then re-read the story
-  const changeTo = (name, status, message, scheduledFor) =>
-    run(name, async () => {
-      await draft.save({ manual: true });
-      const id = await draft.ensureId();
-      await changeStatus(id, status, scheduledFor);
-      await draft.refreshMeta();
-      queryClient.invalidateQueries({ queryKey: ["blogs"] });
-      toast.success(message);
-      return true;
-    });
+  const changeTo = (name, status, message, scheduledFor) => {
+    setServerProblems([]);
+    return run(
+      name,
+      async () => {
+        await draft.save({ manual: true });
+        const id = await draft.ensureId();
+        await changeStatus(id, status, scheduledFor);
+        await draft.refreshMeta();
+        queryClient.invalidateQueries({ queryKey: ["blogs"] });
+        toast.success(message);
+        return true;
+      },
+      setServerProblems
+    );
+  };
 
   const publish = () => changeTo("publish", "published", "Your story is live");
   const schedule = (date) => changeTo("schedule", "scheduled", "Story scheduled", date.toISOString());
@@ -82,5 +91,17 @@ export function useStoryActions(draft) {
     return uploadInlineImage(id, file);
   };
 
-  return { busy, publish, schedule, unpublish, moveToDraft, saveNow, remove, setCover, removeCoverImage, uploadImage };
+  return {
+    busy,
+    serverProblems,
+    publish,
+    schedule,
+    unpublish,
+    moveToDraft,
+    saveNow,
+    remove,
+    setCover,
+    removeCoverImage,
+    uploadImage,
+  };
 }
