@@ -1,123 +1,160 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { toast } from "sonner";
-import { useAuth } from "@/hooks/useAuth";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { ApiError } from "@/lib/api";
-import { isEmail } from "@/lib/forms";
-import Alert from "@/components/ui/Alert";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/forms/TextField";
-import PasswordField from "@/components/forms/PasswordField";
-import ResendVerification from "@/components/auth/ResendVerification";
+  import { useState } from "react";
+  import { Link, useLocation } from "react-router-dom";
+  import { toast } from "sonner";
+  import { ArrowRight } from "lucide-react";
 
-// Decide what extra help to offer, from the code and message the server sent
-function classify(error) {
-  const text = `${error.code ?? ""} ${error.message ?? ""}`;
-  if (/verif/i.test(text)) return "unverified";
-  if (/suspend|banned|\bban\b/i.test(text)) return "blocked";
-  return "other";
-}
+  import { useAuth } from "@/hooks/useAuth";
+  import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+  import { ApiError } from "@/lib/api";
+  import { isEmail } from "@/lib/forms";
 
-export default function Login() {
-  useDocumentTitle("Log in");
-  const { login } = useAuth();
-  const location = useLocation();
-  const cameFromProtectedPage = Boolean(location.state?.from);
+  import Alert from "@/components/ui/Alert";
+  import Button from "@/components/ui/Button";
+  import TextField from "@/components/forms/TextField";
+  import PasswordField from "@/components/forms/PasswordField";
+  import ResendVerification from "@/components/auth/ResendVerification";
 
-  const [form, setForm] = useState({ identifier: "", password: "" });
-  const [error, setError] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
+  function classify(error) {
+    const text = `${error.code ?? ""} ${error.message ?? ""}`;
+    if (/verif/i.test(text)) return "unverified";
+    if (/suspend|banned|\bban\b/i.test(text)) return "blocked";
+    return "other";
+  }
 
-  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+  export default function Login() {
+    useDocumentTitle("Log in");
 
-  const onSubmit = async (event) => {
-    event.preventDefault();
-    if (submitting) return;
-    setError(null);
-    setSubmitting(true);
-    try {
-      await login(form.identifier.trim(), form.password);
-      toast.success("Welcome back!");
-      // No redirect here: <GuestOnly> notices the new user and sends them onward
-    } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError("Something went wrong. Please try again."));
-      setSubmitting(false);
-    }
-  };
+    const { login } = useAuth();
+    const location = useLocation();
+    const cameFromProtectedPage = Boolean(location.state?.from);
 
-  const kind = error ? classify(error) : null;
-  const reportId = error?.details?.reportId ?? error?.details?.report ?? null;
+    const [form, setForm] = useState({ identifier: "", password: "" });
+    const [error, setError] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
 
-  return (
-    <>
-      <h1 className="font-serif text-2xl font-bold">Welcome back</h1>
-      <p className="mt-1 text-sm text-zinc-600">Log in with your email or username.</p>
+    const update = (field) => (event) => {
+      setForm((current) => ({ ...current, [field]: event.target.value }));
+    };
 
-      {cameFromProtectedPage && !error && (
-        <Alert tone="info" className="mt-4">
-          Please log in to continue.
-        </Alert>
-      )}
+    const onSubmit = async (event) => {
+      event.preventDefault();
+      if (submitting) return;
+      setError(null);
+      setSubmitting(true);
 
-      {error && (
-        <Alert tone="error" className="mt-4">
-          {error.message}
-        </Alert>
-      )}
+      try {
+        await login(form.identifier.trim(), form.password);
+        toast.success("Welcome back!");
+      } catch (err) {
+        setError(
+          err instanceof ApiError
+            ? err
+            : new ApiError("Something went wrong. Please try again.")
+        );
+        setSubmitting(false);
+      }
+    };
 
-      {kind === "unverified" && (
-        <ResendVerification defaultEmail={isEmail(form.identifier) ? form.identifier.trim() : ""} />
-      )}
+    const kind = error ? classify(error) : null;
+    const reportId = error?.details?.reportId ?? error?.details?.report ?? null;
 
-      {kind === "blocked" && (
-        <p className="mt-3 text-sm text-zinc-700">
-          Think this was a mistake?{" "}
-          <Link
-            to={reportId ? `/appeal?report=${reportId}` : "/appeal"}
-            className="font-medium text-brand-700 hover:underline"
-          >
-            Appeal this decision
-          </Link>
-          .
-        </p>
-      )}
+    return (
+      <div className="w-full">
+        {/* Header */}
+        <div className="mb-8 text-center sm:text-left">
+          <h1 className="font-serif text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+            Sign in
+          </h1>
+          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+            Welcome back. Enter your details to access your account.
+          </p>
+        </div>
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
-        <TextField
-          label="Email or username"
-          name="identifier"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          value={form.identifier}
-          onChange={update("identifier")}
-        />
-        <PasswordField
-          label="Password"
-          name="password"
-          autoComplete="current-password"
-          required
-          value={form.password}
-          onChange={update("password")}
-          labelAction={
-            <Link to="/forgot-password" className="text-sm text-brand-700 hover:underline">
-              Forgot password?
+        {/* Notices */}
+        {cameFromProtectedPage && !error && (
+          <Alert tone="info" className="mb-5">
+            Please log in to continue.
+          </Alert>
+        )}
+
+        {error && (
+          <Alert tone="error" className="mb-5">
+            {error.message}
+          </Alert>
+        )}
+
+        {kind === "unverified" && (
+          <div className="mb-5">
+            <ResendVerification
+              defaultEmail={isEmail(form.identifier) ? form.identifier.trim() : ""}
+            />
+          </div>
+        )}
+
+        {kind === "blocked" && (
+          <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+            Think this was a mistake?{" "}
+            <Link
+              to={reportId ? `/appeal?report=${reportId}` : "/appeal"}
+              className="font-bold underline underline-offset-4 hover:no-underline"
+            >
+              Appeal this decision
             </Link>
-          }
-        />
-        <Button type="submit" loading={submitting} disabled={!form.identifier || !form.password} className="w-full">
-          Log in
-        </Button>
-      </form>
+            .
+          </p>
+        )}
 
-      <p className="mt-6 text-center text-sm text-zinc-600">
-        New here?{" "}
-        <Link to="/register" className="font-medium text-brand-700 hover:underline">
-          Create an account
-        </Link>
-      </p>
-    </>
-  );
-}
+        {/* Form */}
+        <form onSubmit={onSubmit} noValidate className="space-y-5">
+          <TextField
+            label="Email or username"
+            name="identifier"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            value={form.identifier}
+            onChange={update("identifier")}
+          />
+
+          <PasswordField
+            label="Password"
+            name="password"
+            autoComplete="current-password"
+            required
+            value={form.password}
+            onChange={update("password")}
+            labelAction={
+              <Link
+                to="/forgot-password"
+                className="text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+              >
+                Forgot password?
+              </Link>
+            }
+          />
+
+          <Button
+            type="submit"
+            loading={submitting}
+            disabled={!form.identifier.trim() || !form.password}
+            className="w-full justify-center gap-2"
+          >
+            {submitting ? "Signing in…" : "Sign in"}
+            {!submitting && <ArrowRight className="size-4" aria-hidden="true" />}
+          </Button>
+        </form>
+
+        {/* Register CTA */}
+        <div className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
+          Don&apos;t have an account?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+          >
+            Create one now
+          </Link>
+        </div>
+      </div>
+    );
+  }

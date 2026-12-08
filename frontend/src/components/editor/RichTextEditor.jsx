@@ -1,5 +1,4 @@
-
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -22,10 +21,13 @@ import {
   Undo2,
 } from "lucide-react";
 import { toast } from "sonner";
+
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/config/registration";
 import { formatFileSize } from "@/lib/forms";
 import { cx } from "@/lib/utils";
 import Skeleton from "@/components/ui/Skeleton";
+
+/* ----------------------------- Toolbar button ----------------------------- */
 
 function ToolbarButton({ label, active, disabled, onClick, children }) {
   return (
@@ -35,12 +37,19 @@ function ToolbarButton({ label, active, disabled, onClick, children }) {
       title={label}
       aria-pressed={active}
       disabled={disabled}
-      // Keep the text selection while a button is pressed.
+      // Preserve the editor selection when the button is pressed
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cx(
-        "inline-flex size-9 items-center justify-center rounded-lg text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-40",
-        active && "bg-zinc-200 text-zinc-900"
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-lg",
+        "transition-colors duration-150 motion-reduce:transition-none",
+        "text-stone-700 hover:bg-stone-100 active:bg-stone-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1",
+        "disabled:pointer-events-none disabled:opacity-40",
+        "dark:text-stone-300 dark:hover:bg-stone-800 dark:active:bg-stone-700",
+        "dark:focus-visible:ring-offset-stone-900",
+        active &&
+          "bg-emerald-100 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-500/25"
       )}
     >
       {children}
@@ -52,10 +61,12 @@ function Divider() {
   return (
     <span
       aria-hidden="true"
-      className="mx-1 h-6 w-px bg-zinc-200"
+      className="mx-1 h-6 w-px shrink-0 bg-stone-200 dark:bg-stone-700"
     />
   );
 }
+
+/* -------------------------------- Toolbar --------------------------------- */
 
 function Toolbar({ editor, onPickImage, onSetLink, uploading }) {
   const state = useEditorState({
@@ -83,7 +94,11 @@ function Toolbar({ editor, onPickImage, onSetLink, uploading }) {
     <div
       role="toolbar"
       aria-label="Text formatting"
-      className="sticky top-[6.5rem] z-10 flex flex-wrap items-center gap-0.5 rounded-t-2xl border-b bg-white p-2"
+      className={cx(
+        "sticky top-[6.5rem] z-10 flex flex-wrap items-center gap-0.5 rounded-t-2xl border-b p-2",
+        "border-stone-200 bg-white/95 backdrop-blur-sm",
+        "dark:border-stone-800 dark:bg-stone-900/95"
+      )}
     >
       <ToolbarButton
         label="Bold"
@@ -172,11 +187,7 @@ function Toolbar({ editor, onPickImage, onSetLink, uploading }) {
 
       <Divider />
 
-      <ToolbarButton
-        label="Link"
-        active={state.link}
-        onClick={onSetLink}
-      >
+      <ToolbarButton label="Link" active={state.link} onClick={onSetLink}>
         <Link2 aria-hidden="true" className={icon} />
       </ToolbarButton>
 
@@ -209,6 +220,8 @@ function Toolbar({ editor, onPickImage, onSetLink, uploading }) {
   );
 }
 
+/* ------------------------------- Word count ------------------------------- */
+
 function WordCount({ editor }) {
   const words = useEditorState({
     editor,
@@ -219,12 +232,20 @@ function WordCount({ editor }) {
   const minutes = Math.max(1, Math.round(words / 200));
 
   return (
-    <p className="border-t px-4 py-2 text-xs text-zinc-500 sm:px-6">
+    <p
+      className={cx(
+        "border-t px-4 py-2 text-xs sm:px-6",
+        "border-stone-200 text-stone-500",
+        "dark:border-stone-800 dark:text-stone-400"
+      )}
+    >
       {words} {words === 1 ? "word" : "words"}
       {words > 0 && ` · about ${minutes} min read`}
     </p>
   );
 }
+
+/* ----------------------------- Rich text editor --------------------------- */
 
 // initialContent is only used when the editor starts;
 // after that the editor owns the text.
@@ -237,10 +258,10 @@ export default function RichTextEditor({
   const [startContent] = useState(initialContent || "");
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef(null);
+  const inputId = useId();
 
   const editor = useEditor({
     extensions: [
-      // headings 2 and 3 only (the story title is the page's only top-level heading)
       StarterKit.configure({
         heading: { levels: [2, 3] },
         link: false,
@@ -269,8 +290,14 @@ export default function RichTextEditor({
 
     editorProps: {
       attributes: {
-        class:
-          "story-editor prose prose-lg prose-zinc max-w-none min-h-80 focus:outline-none prose-headings:font-serif prose-a:text-brand-700 prose-img:rounded-xl",
+        class: cx(
+          "story-editor prose max-w-none min-h-80 focus:outline-none",
+          "prose-sm sm:prose-base lg:prose-lg",
+          "prose-stone dark:prose-invert",
+          "prose-headings:font-serif",
+          "prose-a:text-emerald-700 dark:prose-a:text-emerald-400",
+          "prose-img:rounded-xl"
+        ),
         "aria-label": "Story text",
       },
     },
@@ -282,6 +309,8 @@ export default function RichTextEditor({
   if (!editor) {
     return <Skeleton className="h-96 w-full rounded-2xl" />;
   }
+
+  /* ------------------------------ Set link ------------------------------- */
 
   const setLink = () => {
     const previous = editor.getAttributes("link").href ?? "";
@@ -301,18 +330,17 @@ export default function RichTextEditor({
     }
 
     if (!/^(https?:\/\/|mailto:)/i.test(url)) {
-      toast.error(
-        "Links must start with https://, http:// or mailto:"
-      );
+      toast.error("Links must start with https://, http:// or mailto:");
       return;
     }
 
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   };
 
+  /* ------------------------------ Pick image ----------------------------- */
+
   const pickImage = async (event) => {
     const file = event.target.files?.[0];
-
     event.target.value = "";
 
     if (!file) return;
@@ -347,8 +375,16 @@ export default function RichTextEditor({
     }
   };
 
+  /* -------------------------------- Render ------------------------------- */
+
   return (
-    <div className="rounded-2xl border bg-white">
+    <div
+      className={cx(
+        "rounded-2xl border",
+        "border-stone-200 bg-white",
+        "dark:border-stone-800 dark:bg-stone-900"
+      )}
+    >
       {!disabled && (
         <Toolbar
           editor={editor}
@@ -365,13 +401,13 @@ export default function RichTextEditor({
       <WordCount editor={editor} />
 
       <input
+        id={inputId}
         ref={fileInput}
         type="file"
         accept={ACCEPTED_IMAGE_TYPES.join(",")}
         onChange={pickImage}
         className="sr-only"
         tabIndex={-1}
-        aria-hidden="true"
       />
     </div>
   );

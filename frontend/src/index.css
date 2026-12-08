@@ -1,15 +1,10 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* =========================================
-   DESIGN TOKENS
-========================================= */
-
 @theme {
   --font-serif: Georgia, Cambria, "Times New Roman", serif;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand palette */
   --color-brand-50: #ecfdf5;
   --color-brand-100: #d1fae5;
   --color-brand-200: #a7f3d0;
@@ -21,21 +16,15 @@
   --color-brand-800: #065f46;
   --color-brand-900: #064e3b;
 
-  /* Surfaces */
-  --color-page: #f7faf8;
+  --color-page: #fafaf9;
   --color-panel: #ffffff;
   --color-brand-dark: #073f32;
 
-  /* Shadows */
   --shadow-soft: 0 4px 24px rgb(0 0 0 / 4%);
   --shadow-card: 0 10px 35px rgb(0 0 0 / 6%);
   --shadow-brand: 0 8px 25px rgb(16 185 129 / 15%);
   --shadow-register: 0 25px 80px -35px rgb(15 23 42 / 22%);
 }
-
-/* =========================================
-   BASE
-========================================= */
 
 @layer base {
   *,
@@ -43,7 +32,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-zinc-200, currentColor);
+    border-color: var(--color-stone-200, currentColor);
   }
 
   html {
@@ -52,7 +41,8 @@
   }
 
   body {
-    @apply bg-white text-zinc-900 antialiased;
+    @apply bg-white text-stone-900 antialiased;
+    @apply dark:bg-stone-950 dark:text-stone-100;
 
     font-family: var(--font-sans);
     min-width: 320px;
@@ -127,9 +117,18 @@
   }
 }
 
-/* =========================================
-   KEYFRAMES
-========================================= */
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-stone-400);
+  opacity: 1;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--color-stone-500);
+}
+
+/* ------------------------------ Keyframes -------------------------------- */
 
 @keyframes fade-in {
   from { opacity: 0; }
@@ -192,9 +191,30 @@
   }
 }
 
-/* =========================================
-   ANIMATION UTILITIES
-========================================= */
+@keyframes caret-blink {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-in {
+  0%   { opacity: 0; transform: scale(0.85); }
+  60%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ------------------------------ Animations ------------------------------- */
 
 .animate-fade-in {
   animation: fade-in 0.4s ease-out both;
@@ -224,22 +244,36 @@
   animation: register-success-pop 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Staggered children — keep the final state painted before the delay runs */
+.animate-caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+.animate-step-transition {
+  animation: step-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: pop-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-fade-in[style*="animation-delay"],
 .animate-slide-up[style*="animation-delay"] {
   animation-fill-mode: both;
   animation-timing-function: ease-out;
 }
 
-/* =========================================
-   HOME PAGE — SIDEBAR POLISH
-========================================= */
+/* ------------------------------ Components ------------------------------- */
 
 .sidebar-card {
-  border: 1px solid rgb(228 228 231 / 70%);
+  border: 1px solid rgb(231 229 228 / 70%);
   border-radius: 1rem;
   background: #fff;
   box-shadow: var(--shadow-soft);
+}
+
+.dark .sidebar-card {
+  border-color: rgb(41 37 36 / 70%);
+  background: #1c1917;
 }
 
 @media (hover: hover) {
@@ -253,17 +287,12 @@
   }
 }
 
-/* Very small screens: keep serif headings legible */
 @media (max-width: 380px) {
   h1.font-serif {
     font-size: clamp(1.75rem, 8vw, 2.25rem);
     line-height: 1.15;
   }
 }
-
-/* =========================================
-   REGISTER PAGE
-========================================= */
 
 .register-page {
   position: relative;
@@ -274,10 +303,15 @@
 
 .register-card {
   width: 100%;
-  border: 1px solid rgb(228 228 231 / 80%);
+  border: 1px solid rgb(231 229 228 / 80%);
   border-radius: 1.5rem;
   background: #fff;
   box-shadow: var(--shadow-register);
+}
+
+.dark .register-card {
+  border-color: rgb(41 37 36 / 80%);
+  background: #1c1917;
 }
 
 .register-brand-panel {
@@ -318,13 +352,13 @@
   height: 0.5rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #f4f4f5;
+  background: #f5f5f4;
 }
 
 .register-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #059669, #34d399);
+  background: var(--color-brand-500);
   transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -350,14 +384,18 @@
   animation: register-success-pop 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.dark .register-success-icon {
+  color: #34d399;
+  background: rgb(16 185 129 / 10%);
+}
+
 .register-input {
   width: 100%;
   min-width: 0;
-  border: 1px solid #e4e4e7;
+  border: 1px solid #e7e5e4;
   border-radius: 0.75rem;
   background: #fff;
   padding: 0.75rem 1rem;
-  color: #18181b;
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease,
@@ -375,13 +413,26 @@
 }
 
 .register-input::placeholder {
-  color: #a1a1aa;
+  color: #a8a29e;
 }
 
 .register-input:disabled {
   cursor: not-allowed;
-  background: #f4f4f5;
+  background: #f5f5f4;
   opacity: 0.7;
+}
+
+.dark .register-input {
+  border-color: #44403c;
+  background: #1c1917;
+}
+
+.dark .register-input::placeholder {
+  color: #78716c;
+}
+
+.dark .register-input:disabled {
+  background: #292524;
 }
 
 .register-button {
@@ -407,13 +458,19 @@
   pointer-events: none;
 }
 
-/* =========================================
-   STORY EDITOR
-========================================= */
-
 .story-editor {
   min-width: 0;
   overflow-wrap: anywhere;
+  color: inherit;
+}
+
+.story-editor p,
+.story-editor h1,
+.story-editor h2,
+.story-editor h3,
+.story-editor li,
+.story-editor blockquote {
+  color: inherit;
 }
 
 .story-editor p.is-editor-empty:first-child::before {
@@ -421,7 +478,7 @@
   float: left;
   height: 0;
   pointer-events: none;
-  color: var(--color-zinc-400);
+  color: #a8a29e;
 }
 
 .story-editor img {
@@ -454,7 +511,11 @@
 .story-editor blockquote {
   border-left: 4px solid var(--color-brand-500);
   padding-left: 1rem;
-  color: var(--color-zinc-600);
+  color: #57534e;
+}
+
+.dark .story-editor blockquote {
+  color: #d6d3d1;
 }
 
 .story-editor pre {
@@ -469,15 +530,15 @@
   overflow-x: auto;
 }
 
-/* =========================================
-   SKELETON LOADER
-========================================= */
-
 .skeleton {
   position: relative;
   overflow: hidden;
   border-radius: 0.5rem;
-  background: #f4f4f5;
+  background: #f5f5f4;
+}
+
+.dark .skeleton {
+  background: #292524;
 }
 
 .skeleton::after {
@@ -494,14 +555,21 @@
   animation: shimmer 1.5s infinite;
 }
 
-/* =========================================
-   SCROLLBAR UTILITIES
-========================================= */
+.dark .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 6%),
+    transparent
+  );
+}
+
+/* ------------------------------ Utilities -------------------------------- */
 
 @layer utilities {
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #d4d4d8 transparent;
+    scrollbar-color: #d6d3d1 transparent;
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -514,12 +582,12 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #d4d4d8;
+    background: #d6d3d1;
     border-radius: 999px;
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #a1a1aa;
+    background: #a8a29e;
   }
 
   .hide-scrollbar {
@@ -532,9 +600,7 @@
   }
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+/* ------------------------------ Responsive ------------------------------- */
 
 @media (max-width: 1023px) {
   .register-brand-panel {
@@ -574,10 +640,6 @@
   }
 }
 
-/* =========================================
-   TOUCH DEVICES
-========================================= */
-
 @media (hover: none) {
   .register-button:hover:not(:disabled) {
     transform: none;
@@ -585,9 +647,7 @@
   }
 }
 
-/* =========================================
-   REDUCED MOTION
-========================================= */
+/* --------------------------- Reduced motion ------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -606,6 +666,9 @@
   .animate-register-in,
   .animate-step-in,
   .animate-success-pop,
+  .animate-caret,
+  .animate-step-transition,
+  .animate-pop,
   .register-step,
   .register-success-icon,
   .skeleton::after {

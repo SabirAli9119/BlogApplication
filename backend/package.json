@@ -35,7 +35,8 @@
     "docs:export": "node src/scripts/exportOpenApi.js",
     "seed:demo": "node src/scripts/seedDemo.js",
     "check:editor": "node src/scripts/editorCheck.js",
-    "check:dashboard-ui": "node src/scripts/dashboardUiCheck.js"
+    "check:dashboard-ui": "node src/scripts/dashboardUiCheck.js",
+    "check:settings": "node src/scripts/settingsCheck.js"
   },
   "jest": {
     "testEnvironment": "node",

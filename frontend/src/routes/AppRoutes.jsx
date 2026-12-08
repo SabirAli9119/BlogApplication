@@ -1,6 +1,6 @@
 
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import PublicLayout from "@/layouts/PublicLayout";
 import AuthLayout from "@/layouts/AuthLayout";
@@ -22,6 +22,7 @@ import VerifyEmail from "@/pages/VerifyEmail";
 import Appeal from "@/pages/Appeal";
 import NotFound from "@/pages/NotFound";
 import Placeholder from "@/pages/Placeholder";
+
 import Search from "@/pages/Search";
 import BlogDetail from "@/pages/BlogDetail";
 import Profile from "@/pages/Profile";
@@ -33,6 +34,15 @@ import Bookmarks from "@/pages/dashboard/Bookmarks";
 import History from "@/pages/dashboard/History";
 import Notifications from "@/pages/dashboard/Notifications";
 import Overview from "@/pages/dashboard/Overview";
+
+// Settings pages
+import SettingsLayout from "@/pages/settings/SettingsLayout";
+import ProfileSettings from "@/pages/settings/ProfileSettings";
+import PrivacySettings from "@/pages/settings/PrivacySettings";
+import NotificationSettings from "@/pages/settings/NotificationSettings";
+import LocationSettings from "@/pages/settings/LocationSettings";
+import SecuritySettings from "@/pages/settings/SecuritySettings";
+import AccountSettings from "@/pages/settings/AccountSettings";
 
 // Lazy-loaded dashboard pages
 const Analytics = lazy(() =>
@@ -143,10 +153,7 @@ export default function AppRoutes() {
       {/* Personal dashboard */}
       <Route element={<RequireAuth />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/dashboard"
-            element={<Overview />}
-          />
+          <Route path="/dashboard" element={<Overview />} />
 
           <Route
             path="/dashboard/articles"
@@ -186,15 +193,46 @@ export default function AppRoutes() {
             element={<Notifications />}
           />
 
+          {/* Settings routes */}
           <Route
             path="/dashboard/settings"
-            element={
-              <Placeholder
-                title="Settings"
-                phase="Phase F6"
-              />
-            }
-          />
+            element={<SettingsLayout />}
+          >
+            <Route
+              index
+              element={<Navigate to="profile" replace />}
+            />
+
+            <Route
+              path="profile"
+              element={<ProfileSettings />}
+            />
+
+            <Route
+              path="privacy"
+              element={<PrivacySettings />}
+            />
+
+            <Route
+              path="notifications"
+              element={<NotificationSettings />}
+            />
+
+            <Route
+              path="location"
+              element={<LocationSettings />}
+            />
+
+            <Route
+              path="security"
+              element={<SecuritySettings />}
+            />
+
+            <Route
+              path="account"
+              element={<AccountSettings />}
+            />
+          </Route>
         </Route>
       </Route>
 

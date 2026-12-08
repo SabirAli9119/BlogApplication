@@ -102,3 +102,19 @@ export function findList(data) {
 }
 
 export const keys = (value) => Object.keys(value ?? {}).join(", ");
+
+// A compact picture of a JSON answer, e.g. { user: { name: string }, items: [3 × { id: string }] }
+export function outline(value, depth = 0) {
+  if (Array.isArray(value)) return `[${value.length} × ${value.length ? outline(value[0], depth + 1) : "empty"}]`;
+  if (value && typeof value === "object") {
+    if (depth >= 3) return "{…}";
+    return `{ ${Object.entries(value)
+      .map(([key, inner]) => `${key}: ${outline(inner, depth + 1)}`)
+      .join(", ")} }`;
+  }
+  if (value === null) return "null";
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? "date" : typeof value;
+}
+
+export const why = (error) =>
+  `${error.message}${error.code ? ` [code: ${error.code}]` : ""}${error.details ? ` details: ${JSON.stringify(error.details)}` : ""}`;

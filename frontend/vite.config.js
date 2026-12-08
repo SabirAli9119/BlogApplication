@@ -1,4 +1,4 @@
-
+// vite.config.js
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -18,23 +18,10 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-
     proxy: {
-      "/api": {
-        target: API_TARGET,
-        changeOrigin: true,
-      },
-
-      "/uploads": {
-        target: API_TARGET,
-        changeOrigin: true,
-      },
-
-      "/socket.io": {
-        target: API_TARGET,
-        ws: true,
-        changeOrigin: true,
-      },
+      "/api": { target: API_TARGET, changeOrigin: true },
+      "/uploads": { target: API_TARGET, changeOrigin: true },
+      "/socket.io": { target: API_TARGET, ws: true, changeOrigin: true },
     },
   },
 });
