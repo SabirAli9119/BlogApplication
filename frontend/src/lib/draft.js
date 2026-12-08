@@ -53,6 +53,9 @@ export function normalizeStory(raw) {
     scheduledFor: first(raw, "scheduledFor", "scheduledAt", "publishAt"),
     publishedAt: raw.publishedAt,
     updatedAt: raw.updatedAt,
+    moderationLocked: has(raw, "moderationLocked")
+      ? Boolean(raw.moderationLocked)
+      : undefined,
     coverUrl: has(raw, "coverImage", "cover", "coverUrl")
       ? imageUrl(first(raw, "coverImage", "cover", "coverUrl"))
       : undefined,
@@ -89,6 +92,7 @@ export const NEW_META = {
   publishedAt: undefined,
   updatedAt: undefined,
   coverUrl: null,
+  moderationLocked: false,
 };
 
 export const toFields = (story) => ({
@@ -107,6 +111,7 @@ export const metaOf = (story) => ({
   publishedAt: story?.publishedAt,
   updatedAt: story?.updatedAt,
   coverUrl: story?.coverUrl,
+  moderationLocked: story?.moderationLocked,
 });
 
 export const emptyInitial = () => ({
@@ -119,26 +124,39 @@ export const initialFromStory = (story) => ({
   meta: { ...NEW_META, ...definedOnly(metaOf(story)) },
 });
 
-// What we send to the API.
-// Blank titles and descriptions are left out (the server keeps its stand-in).
-// Text and lists are always sent.
-export function toPayload(fields) {
-  return {
-    ...(fields.title.trim() && { title: fields.title.trim() }),
-    ...(fields.description.trim() && {
-      description: fields.description.trim(),
-    }),
+// What we send to the API. When creating, blank fields are simply left out.
+// When saving, blank fields are sent so that clearing a field really clears it.
+export function toPayload(fields, { forCreate = false } = {}) {
+  const title = fields.title.trim();
+  const description = fields.description.trim();
+
+  const payload = {
     content: fields.content,
     categories: fields.categoryIds,
     tags: fields.tags,
   };
+
+  if (!forCreate || title) payload.title = title;
+  if (!forCreate || description) payload.description = description;
+
+  return payload;
 }
+
+// Count actual text, excluding HTML tags.
+const textLength = (html) =>
+  html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length;
 
 export function publishProblems(fields) {
   const problems = [];
 
-  if (!fields.title.trim()) problems.push("Add a title");
-  if (!fields.content.trim()) problems.push("Write your story");
+  if (!fields.title.trim()) {
+    problems.push("Add a title");
+  }
+
+  if (textLength(fields.content) < 50) {
+    problems.push("Write at least 50 characters of text");
+  }
+
   if (fields.categoryIds.length === 0) {
     problems.push("Choose at least one topic");
   }

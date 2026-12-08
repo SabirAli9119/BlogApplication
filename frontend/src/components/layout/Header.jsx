@@ -4,6 +4,7 @@ import { Menu, PenLine, Search, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import Button from "@/components/ui/Button";
 import UserMenu from "./UserMenu";
+import NotificationBell from "@/components/notifications/NotificationBell";
 import { APP_NAME } from "@/config/app";
 import { cx } from "@/lib/utils";
 
@@ -76,6 +77,7 @@ export default function Header() {
                 <PenLine aria-hidden="true" className="size-4" />
                 Write
               </Button>
+              <NotificationBell />
               <UserMenu />
             </>
           ) : (

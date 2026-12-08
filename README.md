@@ -145,6 +145,7 @@ Run from the `backend` folder.
 | `npm run docs:export` | Write `docs/openapi.json` |
 | `npm run seed:demo` | Create demo authors, posts, comments and follows through the API (development only) and print a compatibility report |
 | `npm run check:editor` | Live check: the endpoints the story editor uses, and what they answer |
+| `npm run check:dashboard-ui` | Live check: the dashboard, bookmarks, history and notification endpoints, plus live socket events |
 
 
 The `check:*` scripts talk to a **running** server and create temporary users. Run them against your local server only, never against production.

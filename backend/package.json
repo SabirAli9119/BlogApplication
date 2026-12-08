@@ -34,7 +34,8 @@
     "smoke": "node src/scripts/smokeCheck.js",
     "docs:export": "node src/scripts/exportOpenApi.js",
     "seed:demo": "node src/scripts/seedDemo.js",
-    "check:editor": "node src/scripts/editorCheck.js"
+    "check:editor": "node src/scripts/editorCheck.js",
+    "check:dashboard-ui": "node src/scripts/dashboardUiCheck.js"
   },
   "jest": {
     "testEnvironment": "node",
