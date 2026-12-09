@@ -147,7 +147,7 @@ Run from the `backend` folder.
 | `npm run check:editor` | Live check: the endpoints the story editor uses, and what they answer |
 | `npm run check:dashboard-ui` | Live check: the dashboard, bookmarks, history and notification endpoints, plus live socket events |
 | `npm run check:settings` | Live check: the settings, privacy, security and location endpoints |
-
+| `npm run check:admin-ui` | Live check: the endpoints the admin screens use (needs your admin login in two variables) |
 
 
 The `check:*` scripts talk to a **running** server and create temporary users. Run them against your local server only, never against production.

@@ -36,7 +36,8 @@
     "seed:demo": "node src/scripts/seedDemo.js",
     "check:editor": "node src/scripts/editorCheck.js",
     "check:dashboard-ui": "node src/scripts/dashboardUiCheck.js",
-    "check:settings": "node src/scripts/settingsCheck.js"
+    "check:settings": "node src/scripts/settingsCheck.js",
+    "check:admin-ui": "node src/scripts/adminUiCheck.js"
   },
   "jest": {
     "testEnvironment": "node",

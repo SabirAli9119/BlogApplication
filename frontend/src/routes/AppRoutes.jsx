@@ -1,18 +1,14 @@
-
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-
 import PublicLayout from "@/layouts/PublicLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import EditorLayout from "@/layouts/EditorLayout";
-
 import RequireAuth from "@/components/routing/RequireAuth";
 import RequireAdmin from "@/components/routing/RequireAdmin";
 import GuestOnly from "@/components/routing/GuestOnly";
-
 import PageLoader from "@/components/feedback/PageLoader";
-
+import RequirePermission from "@/components/admin/RequirePermission";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
@@ -57,6 +53,19 @@ const ArticleAnalytics = lazy(() =>
 const AdminLayout = lazy(() =>
   import("@/layouts/AdminLayout")
 );
+
+// Lazy-loaded admin pages — loaded only when opened
+const AdminOverview = lazy(() => import("@/pages/admin/AdminOverview"));
+const AdminUsers = lazy(() => import("@/pages/admin/AdminUsers"));
+const AdminUserDetail = lazy(() => import("@/pages/admin/AdminUserDetail"));
+const AdminPosts = lazy(() => import("@/pages/admin/AdminPosts"));
+const AdminCategories = lazy(() => import("@/pages/admin/AdminCategories"));
+const AdminReports = lazy(() => import("@/pages/admin/AdminReports"));
+const AdminRoles = lazy(() => import("@/pages/admin/AdminRoles"));
+const AdminActivity = lazy(() => import("@/pages/admin/AdminActivity"));
+const AdminAudit = lazy(() => import("@/pages/admin/AdminAudit"));
+const AdminLocations = lazy(() => import("@/pages/admin/AdminLocations"));
+const AdminAnnouncements = lazy(() => import("@/pages/admin/AdminAnnouncements"));
 
 function Lazy({ children }) {
   return (
@@ -239,106 +248,35 @@ export default function AppRoutes() {
       {/* Admin area */}
       <Route element={<RequireAdmin />}>
         <Route element={<LazyAdminLayout />}>
-          <Route
-            path="/admin"
-            element={
-              <Placeholder
-                title="Admin overview"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/users"
-            element={
-              <Placeholder title="Users" phase="Phase F7" />
-            }
-          />
-
-          <Route
-            path="/admin/users/:id"
-            element={
-              <Placeholder
-                title="User details"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/posts"
-            element={
-              <Placeholder title="Posts" phase="Phase F7" />
-            }
-          />
-
-          <Route
-            path="/admin/categories"
-            element={
-              <Placeholder
-                title="Categories"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/reports"
-            element={
-              <Placeholder
-                title="Reports & appeals"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/roles"
-            element={
-              <Placeholder
-                title="Roles & permissions"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/activity"
-            element={
-              <Placeholder
-                title="Activity & logins"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/audit"
-            element={
-              <Placeholder title="Audit log" phase="Phase F7" />
-            }
-          />
-
-          <Route
-            path="/admin/locations"
-            element={
-              <Placeholder
-                title="Locations"
-                phase="Phase F7"
-              />
-            }
-          />
-
-          <Route
-            path="/admin/announcements"
-            element={
-              <Placeholder
-                title="Announcements"
-                phase="Phase F7"
-              />
-            }
-          />
+          <Route path="/admin" element={<AdminOverview />} />
+          <Route element={<RequirePermission permission="users:view" />}>
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/users/:id" element={<AdminUserDetail />} />
+          </Route>
+          <Route element={<RequirePermission permission="blogs:view_all" />}>
+            <Route path="/admin/posts" element={<AdminPosts />} />
+          </Route>
+          <Route element={<RequirePermission permission="categories:manage" />}>
+            <Route path="/admin/categories" element={<AdminCategories />} />
+          </Route>
+          <Route element={<RequirePermission permission="reports:view" />}>
+            <Route path="/admin/reports" element={<AdminReports />} />
+          </Route>
+          <Route element={<RequirePermission permission="roles:manage" />}>
+            <Route path="/admin/roles" element={<AdminRoles />} />
+          </Route>
+          <Route element={<RequirePermission permission="logs:view" />}>
+            <Route path="/admin/activity" element={<AdminActivity />} />
+          </Route>
+          <Route element={<RequirePermission permission="audit:view" />}>
+            <Route path="/admin/audit" element={<AdminAudit />} />
+          </Route>
+          <Route element={<RequirePermission permission="users:view_location" />}>
+            <Route path="/admin/locations" element={<AdminLocations />} />
+          </Route>
+          <Route element={<RequirePermission permission="settings:manage" />}>
+            <Route path="/admin/announcements" element={<AdminAnnouncements />} />
+          </Route>
         </Route>
       </Route>
     </Routes>

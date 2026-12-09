@@ -321,18 +321,17 @@ async function main() {
     }
   }
 
-  if (process.env.DEMO_ADMIN_IDENTIFIER && process.env.DEMO_ADMIN_PASSWORD) {
-    const admin = new Client("admin");
-    await admin.call("POST", "/auth/login", {
-      body: { identifier: process.env.DEMO_ADMIN_IDENTIFIER, password: process.env.DEMO_ADMIN_PASSWORD },
-    });
-    for (const post of demoPosts.slice(0, 3)) {
-      await tryCall(admin, "PATCH", `/admin/blogs/${post.id}/feature`, { body: { featured: true, reason: "Demo content" } });
-    }
-    console.log("  three posts marked as featured");
-  } else {
-    console.log("  tip: set DEMO_ADMIN_IDENTIFIER and DEMO_ADMIN_PASSWORD to also feature three posts");
+  const ADMIN_IDENTIFIER = process.env.DEMO_ADMIN_IDENTIFIER || "sabir_91";
+  const ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD || "Sabir@91";
+
+  const admin = new Client("admin");
+  await admin.call("POST", "/auth/login", {
+    body: { identifier: ADMIN_IDENTIFIER, password: ADMIN_PASSWORD },
+  });
+  for (const post of demoPosts.slice(0, 3)) {
+    await tryCall(admin, "PATCH", `/admin/blogs/${post.id}/feature`, { body: { featured: true, reason: "Demo content" } });
   }
+  console.log(`  three posts marked as featured (as ${ADMIN_IDENTIFIER})`);
   if (skipped > 0) console.log(`  (${skipped} optional actions were skipped, usually because they already existed)`);
 
   // ---------- compatibility report ----------

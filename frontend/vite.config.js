@@ -16,12 +16,17 @@ export default defineConfig({
   },
 
   server: {
+    host: true,
     port: 5173,
     strictPort: true,
+    allowedHosts: true,
+    cors: true,
+
     proxy: {
-      "/api": { target: API_TARGET, changeOrigin: true },
-      "/uploads": { target: API_TARGET, changeOrigin: true },
+      "/api":       { target: API_TARGET, changeOrigin: true },
+      "/uploads":   { target: API_TARGET, changeOrigin: true },
       "/socket.io": { target: API_TARGET, ws: true, changeOrigin: true },
     },
   },
 });
+

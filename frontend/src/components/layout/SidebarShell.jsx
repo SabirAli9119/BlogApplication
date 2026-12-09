@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { LayoutGrid } from "lucide-react";
 import { cx } from "@/lib/utils";
+import PageLoader from "@/components/feedback/PageLoader";
 
 export default function SidebarShell({ title, items }) {
   return (
@@ -109,7 +111,9 @@ export default function SidebarShell({ title, items }) {
       {/* Main content */}
       <main className="min-w-0 flex-1">
         <div className="animate-[sidebar-content-in_0.4s_ease-out] motion-reduce:animate-none">
-          <Outlet />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 
